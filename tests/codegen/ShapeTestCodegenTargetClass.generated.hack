@@ -4,7 +4,7 @@ namespace HTL\StaticTypeAssertionCodegen\Tests;
 
 use type HTL\Pragma\Pragmas;
 
-<<file: Pragmas(vec['PhaLinters', 'digest:b2bb8ccc72e2c8ca894c'])>>
+<<file: Pragmas(vec['PhaLinters', 'digest:7fcdd0ba6a16ab4fe64b'])>>
 
 final class ShapeTestCodegenTargetClass {
   public static function emptyShape(mixed $htl_untyped_variable)[]: shape(
@@ -133,15 +133,6 @@ final class ShapeTestCodegenTargetClass {
     }
     $out__1['\''] = $out__2;
     return $out__1;
-  }
-  public static function collidingKeys(mixed $htl_untyped_variable)[]: shape(
-    ShapeTest::ALSO_A => string,
-    /*_*/
-  ) {
-    return $htl_untyped_variable as shape(
-      ShapeTest::ALSO_A => string,
-      /*_*/
-    );
   }
   public static function testingArgumentsPassedToTheFieldResolver(
     mixed $htl_untyped_variable,

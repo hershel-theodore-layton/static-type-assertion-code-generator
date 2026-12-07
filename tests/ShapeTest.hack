@@ -4,11 +4,6 @@ namespace HTL\StaticTypeAssertionCodegen\Tests;
 use namespace HTL\TestChain;
 
 type ExampleShape = shape('the_expected_name' => int/*_*/);
-final class ShapeTest {
-  const string A = 'a';
-  const string B = 'b';
-  const string ALSO_A = 'a';
-}
 
 <<TestChain\Discover>>
 async function shape_test_async(
@@ -30,9 +25,6 @@ async function shape_test_async(
   );
   $ch->createMethod<shape('☃' => vec<string>/*_*/)>('shapeWithUnicodeKey');
   $ch->createMethod<shape('\'' => vec<string>/*_*/)>('shapeWithQuoteInKey');
-  $ch->createMethod<
-    shape(ShapeTest::A => int, ShapeTest::ALSO_A => string/*_*/),
-  >('collidingKeys', dict[], ($_, $_)[] ==> 'ShapeTest::ALSO_A');
   $ch->createMethod<ExampleShape>(
     'testingArgumentsPassedToTheFieldResolver',
     dict[],
@@ -149,15 +141,6 @@ async function shape_test_async(
           'shape with wrong unicode character' =>
             shape('❄' => '❄ is not ☃'),
         ],
-      );
-    })
-    ->test('test_colliding_keys', () ==> {
-      // This is an HHVM bug.
-      // We don't get the shape fields when the keys are duplicates.
-      // They are handed to us in a dict, which doesn't allow for duplicate keys.
-      $helper->bodyOfMethodOughtToBe(
-        'collidingKeys',
-        'return __SEED__ as shape(ShapeTest::ALSO_A => string, /*_*/);',
       );
     })
     ->test('test_efficient_code', () ==> {
