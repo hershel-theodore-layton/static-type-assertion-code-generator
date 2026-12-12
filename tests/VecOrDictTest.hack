@@ -16,6 +16,7 @@ async function vec_or_dict_test_async(
   $ch->createMethod<vec_or_dict<int, mixed>>('intKeyed');
   $ch->createMethod<vec_or_dict<keyset<string>>>('validateValue');
   $ch->createMethod<vec_or_dict<int, keyset<string>>>('validateKeyAndValue');
+  $ch->createMethod<vec_or_dict<vec_or_dict<mixed>>>('nested');
 
   return $chain->group(__FUNCTION__)
     ->test('test_bad_input', () ==> {
@@ -36,6 +37,10 @@ async function vec_or_dict_test_async(
     })
     ->test('test_bad_values', () ==> {
       $helper->badValues(
+        VecOrDictTestCodegenTargetClass::nested<>,
+        dict['inner value is not a vec or dict' => vec[1]],
+      );
+      $helper->badValues(
         VecOrDictTestCodegenTargetClass::validateKeyAndValue<>,
         dict[
           'value type is wrong' => vec['not a keyset'],
@@ -47,17 +52,18 @@ async function vec_or_dict_test_async(
     ->test('test_effient_code', () ==> {
       $helper->bodyOfMethodOughtToBe(
         'topTypeOneGeneric',
-        'return __SEED__ as vec_or_dict<_>;',
+        'return __SEED__ is vec<_> ? __SEED__ : __SEED__ as dict<_, _>;',
       );
       $helper->bodyOfMethodOughtToBe(
         'topTypeTwoGenerics',
-        'return __SEED__ as vec_or_dict<_>;',
+        'return __SEED__ is vec<_> ? __SEED__ : __SEED__ as dict<_, _>;',
       );
       //hackfmt-ignore
       $helper->bodyOfMethodOughtToBe(
         'intKeyed',
         '$out__1 = dict[]; '.
-        'foreach ((__SEED__ as vec_or_dict<_>) as $k__1 => $v__1) { '.
+        'foreach ((__SEED__ is vec<_> ? __SEED__ : __SEED__ as dict<_, _>) '.
+        'as $k__1 => $v__1) { '.
           '$out__1[$k__1 as int] = $v__1; '.
         '} '.
         '$out__1 = __SEED__ is vec<_> '.
@@ -69,7 +75,8 @@ async function vec_or_dict_test_async(
       $helper->bodyOfMethodOughtToBe(
         'validateValue',
         '$out__1 = dict[]; '.
-        'foreach ((__SEED__ as vec_or_dict<_>) as $k__1 => $v__1) { '.
+        'foreach ((__SEED__ is vec<_> ? __SEED__ : __SEED__ as dict<_, _>) '.
+        'as $k__1 => $v__1) { '.
           '$out__2 = keyset[]; '.
           'foreach (($v__1 as keyset<_>) as $k__2) { '.
             '$out__2[] = $k__2 as string; '.
