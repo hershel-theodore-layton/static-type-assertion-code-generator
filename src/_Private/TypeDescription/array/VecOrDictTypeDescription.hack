@@ -4,7 +4,7 @@ namespace HTL\StaticTypeAssertionCodegen\_Private;
 use namespace HH\Lib\Str;
 
 final class VecOrDictTypeDescription extends BaseTypeDescription {
-  use NotASpecialType, NotAUserSuppliedFunction, PrefersStatement;
+  use NotASpecialType, NotAUserSuppliedFunction;
 
   public function __construct(
     int $counter,
@@ -23,7 +23,24 @@ final class VecOrDictTypeDescription extends BaseTypeDescription {
   }
 
   <<__Override>>
-  public function getStatementFor(string $sub_expression)[]: string {
+  public function emitAssertionExpression(string $sub_expression)[]: string {
+    return $this->isEnforceable()
+      ? $this->assertVecOrDict($sub_expression)
+      : $this->getTmpVar();
+  }
+
+  private function assertVecOrDict(string $expr)[]: string {
+    // https://github.com/meta/hhvm/issues/9914
+    return
+      Str\format('%s is vec<_> ? %s : %s as dict<_, _>', $expr, $expr, $expr);
+  }
+
+  <<__Override>>
+  public function emitAssertionStatement(string $sub_expression)[]: string {
+    if ($this->isEnforceable()) {
+      return '';
+    }
+
     $var_out = $this->getTmpVar();
     $var_k = $this->suffixVariable('$k');
     $var_v = $this->suffixVariable('$v');
@@ -37,11 +54,11 @@ final class VecOrDictTypeDescription extends BaseTypeDescription {
 
     return Str\format(
       "%s = dict[]; \n".
-      "foreach ((%s as vec_or_dict<_>) as %s => %s) { \n%s%s[%s] = %s; \n} \n".
+      "foreach ((%s) as %s => %s) { \n%s%s[%s] = %s; \n} \n".
       // This fixup ensures that the vec'ness of the input matches the output.
       "%s = %s is vec<_> ? vec(%s) : %s;\n",
       $var_out,
-      $sub_expression,
+      $this->assertVecOrDict($sub_expression),
       $var_k,
       $var_v,
       format_statements($value_statement),
@@ -61,8 +78,6 @@ final class VecOrDictTypeDescription extends BaseTypeDescription {
       $this->isEnforceable(),
       'This operation is only supported for vec_or_dict<arraykey, mixed>',
     );
-    // `as vec_or_dict<_, _>` is bugged, it introduces a literal `_` type.
-    // Leaving out a generic is the same as `as vec_or_dict<arraykey, _>`.
     return 'vec_or_dict<_>';
   }
 
