@@ -1,21 +1,10 @@
 /** static-type-assertion-code-generator is MIT licensed, see /LICENSE. */
 namespace HTL\StaticTypeAssertionCodegen\Bench;
 
-use namespace HH;
 use namespace HH\Asio;
-use type HTL\Pragma\Pragmas;
-
-<<file: Pragmas(vec['PhaLinters', 'fixme:autoload_your_code'])>>
 
 <<__EntryPoint>>
 async function download_async(): Awaitable<void> {
-  $autoloader = __DIR__.'/../vendor/autoload.hack';
-  if (HH\could_include($autoloader)) {
-    require_once $autoloader;
-    // Abuse the poor typing of array_reduce to invoke a dynamic callable without hh_client noticing
-    \array_reduce(vec[null], HH\dynamic_fun('Facebook\AutoloadMap\initialize'));
-  }
-
   $cache_file = __DIR__.'/benchmark.json';
   $file_url =
     'https://raw.githubusercontent.com/simdjson/simdjson/master/jsonexamples/twitter.json';
